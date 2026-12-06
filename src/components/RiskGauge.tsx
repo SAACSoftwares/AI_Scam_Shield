@@ -16,20 +16,20 @@ export default function RiskGauge({ score, verdict }: RiskGaugeProps) {
 
   const strokeColor =
     verdict === "HIGH RISK SCAM"
-      ? "#c81e42"
+      ? "#f43f5e"
       : verdict === "SUSPICIOUS"
-      ? "#b86b0e"
-      : "#0f7a54";
+      ? "#f59e0b"
+      : "#10b981";
 
   const textColor =
     verdict === "HIGH RISK SCAM"
-      ? "text-rose-800"
+      ? "text-rose-400"
       : verdict === "SUSPICIOUS"
-      ? "text-amber-900"
-      : "text-emerald-800";
+      ? "text-amber-400"
+      : "text-emerald-400";
 
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-[#b4becb] bg-[#d0d6df] px-4 py-3">
+    <div className="flex items-center gap-4 rounded-xl border border-slate-800 bg-[#0d1218] px-4 py-3">
       <div className="relative h-20 w-20 shrink-0">
         <svg className="h-20 w-20 -rotate-90" viewBox="0 0 96 96">
           <circle
@@ -37,7 +37,7 @@ export default function RiskGauge({ score, verdict }: RiskGaugeProps) {
             cy="48"
             r={radius}
             fill="none"
-            stroke="#b6c0cd"
+            stroke="#1e293b"
             strokeWidth="8"
           />
           <circle
@@ -57,15 +57,15 @@ export default function RiskGauge({ score, verdict }: RiskGaugeProps) {
           <span className={`font-mono text-xl font-bold leading-none ${textColor}`}>
             {clamped}
           </span>
-          <span className="mt-0.5 text-[10px] font-medium text-[#4a5668]">
+          <span className="mt-0.5 text-[10px] font-medium text-slate-500">
             / 100
           </span>
         </div>
       </div>
 
       <div className="text-xs">
-        <p className="font-semibold text-[#161e2b]">Risk index</p>
-        <p className="mt-0.5 leading-snug text-[#3d495b]">
+        <p className="font-semibold text-slate-200">Risk index</p>
+        <p className="mt-0.5 leading-snug text-slate-400">
           {clamped >= 60
             ? "Multiple high-confidence scam indicators"
             : clamped >= 30

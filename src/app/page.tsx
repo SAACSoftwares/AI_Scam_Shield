@@ -261,16 +261,16 @@ export default function HomePage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#b0bac8] pb-5">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#274ea6] text-[#eef1f6] shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-[#161e2b]">
-              AI Scam Shield
+            <h1 className="text-lg font-bold tracking-tight text-slate-100">
+              AI Scam <span className="text-emerald-400">Shield</span>
             </h1>
-            <p className="text-xs text-[#3f4b5e]">
+            <p className="text-xs text-slate-400">
               Phishing, link, and social-engineering analyzer
             </p>
           </div>
@@ -278,10 +278,10 @@ export default function HomePage() {
 
         <div className="flex items-center gap-3">
           {aiConfigured !== null && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b4becb] bg-[#dce1e8] px-3 py-1 text-xs font-medium text-[#242e3e]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#121820] px-3 py-1 text-xs font-medium text-slate-300">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  aiConfigured ? "bg-emerald-600" : "bg-amber-600"
+                  aiConfigured ? "bg-emerald-400" : "bg-amber-400"
                 }`}
               />
               {aiConfigured ? "Gemini AI + Rules" : "Rules Engine"}
@@ -290,9 +290,9 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setShowGuide((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#b4becb] bg-[#dce1e8] px-3 py-1 text-xs font-medium text-[#354052] transition hover:border-[#94a0b2] hover:text-[#161e2b]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#121820] px-3 py-1 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:text-white"
           >
-            <HelpCircle className="h-3.5 w-3.5 text-[#4a5668]" />
+            <HelpCircle className="h-3.5 w-3.5 text-slate-400" />
             How it works
           </button>
         </div>
@@ -300,30 +300,30 @@ export default function HomePage() {
 
       {/* Collapsible Architecture Info */}
       {showGuide && (
-        <div className="mb-7 grid gap-4 rounded-2xl border border-[#b6c0ce] bg-[#dce1e8] p-5 text-xs text-[#384456] shadow-sm sm:grid-cols-3">
-          <div className="rounded-xl border border-[#b8c2cf] bg-[#cfd5de] p-3.5">
-            <p className="mb-1 font-semibold text-[#161e2b]">
+        <div className="mb-7 grid gap-4 rounded-xl border border-slate-800 bg-[#121820] p-5 text-xs text-slate-300 sm:grid-cols-3">
+          <div className="rounded-lg border border-slate-800 bg-[#0d1218] p-3.5">
+            <p className="mb-1 font-semibold text-emerald-400">
               1. Deterministic URL & Rule Checks
             </p>
-            <p className="leading-relaxed">
+            <p className="leading-relaxed text-slate-400">
               Scans links for brand typosquatting, raw IPs, shorteners, and
               suspicious extensions before AI runs.
             </p>
           </div>
-          <div className="rounded-xl border border-[#b8c2cf] bg-[#cfd5de] p-3.5">
-            <p className="mb-1 font-semibold text-[#161e2b]">
+          <div className="rounded-lg border border-slate-800 bg-[#0d1218] p-3.5">
+            <p className="mb-1 font-semibold text-emerald-400">
               2. Gemini Contextual Vision
             </p>
-            <p className="leading-relaxed">
+            <p className="leading-relaxed text-slate-400">
               Reads tone, extracts text from uploaded screenshots, and spots
               manipulation tactics in plain language.
             </p>
           </div>
-          <div className="rounded-xl border border-[#b8c2cf] bg-[#cfd5de] p-3.5">
-            <p className="mb-1 font-semibold text-[#161e2b]">
+          <div className="rounded-lg border border-slate-800 bg-[#0d1218] p-3.5">
+            <p className="mb-1 font-semibold text-emerald-400">
               3. Evidence & Actionable Guidance
             </p>
-            <p className="leading-relaxed">
+            <p className="leading-relaxed text-slate-400">
               Highlights risky phrases inline and gives step-by-step advice plus
               a shareable warning note.
             </p>
@@ -334,36 +334,36 @@ export default function HomePage() {
       {/* Hero Heading */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-[#141c29] sm:text-[28px]">
+          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-[28px]">
             Think before you click.
           </h2>
-          <p className="mt-1 text-sm text-[#394557]">
+          <p className="mt-1 text-sm text-slate-400">
             Verify suspicious messages, emails, links, or screenshots with
-            transparent evidence.
+            clear evidence.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 text-xs text-[#3b4759]">
+        <div className="flex flex-wrap gap-3 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#274ea6]" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
             Phrase evidence
           </span>
           <span className="inline-flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#274ea6]" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
             Link forensics
           </span>
           <span className="inline-flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#274ea6]" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
             Screenshot OCR
           </span>
         </div>
       </div>
 
       {/* Main Scanner Card */}
-      <section className="rounded-2xl border border-[#b6c0ce] bg-[#dce1e8] p-5 shadow-[0_6px_22px_-6px_rgba(22,30,43,0.14)] sm:p-6">
+      <section className="rounded-xl border border-slate-800 bg-[#121820] p-5 sm:p-6">
         {/* Tabs with Icons */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#bcc5d2] pb-4">
-          <div className="inline-flex flex-wrap gap-1 rounded-xl bg-[#c7ced9] p-1">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div className="inline-flex flex-wrap gap-1 rounded-lg bg-[#0d1218] p-1">
             {TABS.map((tab) => {
               const active = mode === tab.id;
               return (
@@ -374,13 +374,15 @@ export default function HomePage() {
                     setMode(tab.id);
                     setError(null);
                   }}
-                  className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium transition ${
                     active
-                      ? "bg-[#e3e7ed] text-[#161e2b] shadow-sm"
-                      : "text-[#3f4b5e] hover:text-[#161e2b]"
+                      ? "bg-[#1a2330] text-white"
+                      : "text-slate-400 hover:text-slate-200"
                   }`}
                 >
-                  <span className={active ? "text-[#274ea6]" : "text-[#515e73]"}>
+                  <span
+                    className={active ? "text-emerald-400" : "text-slate-500"}
+                  >
                     {tab.icon}
                   </span>
                   {tab.label}
@@ -390,7 +392,7 @@ export default function HomePage() {
           </div>
 
           {detectedLinkCount > 0 && mode !== "screenshot" && (
-            <span className="rounded-md bg-blue-200/75 px-2.5 py-1 text-[11px] font-medium text-blue-950">
+            <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
               {detectedLinkCount} {detectedLinkCount === 1 ? "link" : "links"}{" "}
               detected for inspection
             </span>
@@ -400,7 +402,7 @@ export default function HomePage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "message" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">
                 Paste suspicious SMS, WhatsApp forward, or DM
               </label>
               <textarea
@@ -408,7 +410,7 @@ export default function HomePage() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Example: URGENT ALERT: Your bank KYC expires within 2 hours. Verify here: http://sbi-kyc-update.xyz"
-                className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] p-3.5 text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
+                className="w-full rounded-lg border border-slate-800 bg-[#0d1218] p-3.5 text-sm text-slate-100 placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none"
               />
             </div>
           )}
@@ -417,7 +419,7 @@ export default function HomePage() {
             <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
                     Sender email (optional)
                   </label>
                   <input
@@ -425,11 +427,11 @@ export default function HomePage() {
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
                     placeholder="security@paypa1-support.com"
-                    className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] px-3.5 py-2.5 text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
+                    className="w-full rounded-lg border border-slate-800 bg-[#0d1218] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
                     Subject (optional)
                   </label>
                   <input
@@ -437,12 +439,12 @@ export default function HomePage() {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Final notice: Account suspended"
-                    className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] px-3.5 py-2.5 text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
+                    className="w-full rounded-lg border border-slate-800 bg-[#0d1218] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                <label className="mb-1.5 block text-xs font-medium text-slate-300">
                   Email body
                 </label>
                 <textarea
@@ -450,7 +452,7 @@ export default function HomePage() {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Paste the full email text here..."
-                  className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] p-3.5 text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
+                  className="w-full rounded-lg border border-slate-800 bg-[#0d1218] p-3.5 text-sm text-slate-100 placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -458,7 +460,7 @@ export default function HomePage() {
 
           {mode === "url" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">
                 Website URL (paste without opening it)
               </label>
               <input
@@ -466,24 +468,24 @@ export default function HomePage() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="http://secure-login.amaz0n-prize-claim.xyz/gift"
-                className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] px-4 py-3 font-mono text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
+                className="w-full rounded-lg border border-slate-800 bg-[#0d1218] px-4 py-3 font-mono text-sm text-slate-100 placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none"
               />
             </div>
           )}
 
           {mode === "screenshot" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">
                 Upload a screenshot (PNG or JPG, auto-compressed)
               </label>
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#a6b1c0] bg-[#cfd5de] p-7 text-center transition hover:border-[#274ea6]/75 hover:bg-[#c8cfd9]">
-                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#e3e7ed] text-[#274ea6] shadow-sm">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-700 bg-[#0d1218] p-7 text-center transition hover:border-emerald-500/60">
+                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 text-emerald-400">
                   <Upload className="h-5 w-5" />
                 </div>
-                <span className="text-xs font-semibold text-[#161e2b]">
+                <span className="text-xs font-semibold text-slate-200">
                   Click to upload screenshot
                 </span>
-                <span className="mt-1 text-[11px] text-[#455164]">
+                <span className="mt-1 text-[11px] text-slate-400">
                   Extracts text, links, and logos from WhatsApp, SMS, or payment
                   screenshots
                 </span>
@@ -496,18 +498,18 @@ export default function HomePage() {
               </label>
 
               {imagePreview && (
-                <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#b4becb] bg-[#d0d6df] p-3">
+                <div className="mt-3 flex items-center gap-3 rounded-lg border border-slate-800 bg-[#0d1218] p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={imagePreview}
                     alt="Uploaded screenshot preview"
-                    className="h-14 w-14 rounded-lg border border-[#b4becb] object-cover"
+                    className="h-14 w-14 rounded border border-slate-700 object-cover"
                   />
                   <div className="text-xs">
-                    <p className="font-semibold text-[#161e2b]">
+                    <p className="font-semibold text-emerald-400">
                       Screenshot ready to inspect
                     </p>
-                    <p className="text-[#455164]">
+                    <p className="text-slate-400">
                       Click &ldquo;Analyze content&rdquo; to run OCR &amp; scam
                       detection.
                     </p>
@@ -518,7 +520,7 @@ export default function HomePage() {
           )}
 
           {error && (
-            <div className="rounded-xl border border-rose-300 bg-rose-200/75 px-4 py-2.5 text-xs font-medium text-rose-950">
+            <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
               {error}
             </div>
           )}
@@ -528,7 +530,7 @@ export default function HomePage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#274ea6] px-5 py-2.5 text-sm font-semibold text-[#eef1f6] shadow-sm transition hover:bg-[#1f408c] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -544,7 +546,7 @@ export default function HomePage() {
             </button>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium text-[#4a5668]">
+              <span className="mr-1 text-xs font-medium text-slate-500">
                 Try example:
               </span>
               {SAMPLE_PRESETS.map((preset) => {
@@ -554,11 +556,11 @@ export default function HomePage() {
                     key={preset.id}
                     type="button"
                     onClick={() => applyPreset(preset)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#b4becb] bg-[#cfd5de] px-2.5 py-1 text-[11px] font-medium text-[#1c2536] transition hover:border-[#94a0b2] hover:bg-[#e3e7ed]"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-[#0d1218] px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-slate-700 hover:text-white"
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isSafe ? "bg-emerald-600" : "bg-rose-600"
+                        isSafe ? "bg-emerald-400" : "bg-rose-400"
                       }`}
                     />
                     {preset.label}
@@ -573,7 +575,7 @@ export default function HomePage() {
       {/* Recent Checks Strip */}
       {history.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1 text-[#455164]">
+          <span className="inline-flex items-center gap-1 text-slate-500">
             <Clock className="h-3.5 w-3.5" />
             Recent:
           </span>
@@ -582,21 +584,21 @@ export default function HomePage() {
               key={item.id}
               type="button"
               onClick={() => setResult(item.result)}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#b4becb] bg-[#dce1e8] px-2.5 py-1 text-[11px] text-[#1c2536] shadow-sm transition hover:border-[#94a0b2]"
+              className="inline-flex items-center gap-2 rounded-md border border-slate-800 bg-[#121820] px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-slate-700 hover:text-white"
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   item.result.verdict === "HIGH RISK SCAM"
-                    ? "bg-rose-600"
+                    ? "bg-rose-400"
                     : item.result.verdict === "SUSPICIOUS"
-                    ? "bg-amber-600"
-                    : "bg-emerald-600"
+                    ? "bg-amber-400"
+                    : "bg-emerald-400"
                 }`}
               />
               <span className="max-w-[160px] truncate font-medium">
                 {item.label}
               </span>
-              <span className="font-mono text-[#4a5668]">
+              <span className="font-mono text-slate-500">
                 {item.result.riskScore}
               </span>
             </button>
@@ -606,7 +608,7 @@ export default function HomePage() {
 
       {result && <ResultDashboard result={result} />}
 
-      <footer className="mt-12 border-t border-[#b0bac8] pt-6 text-center text-xs text-[#3f4b5e]">
+      <footer className="mt-12 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
         Always verify unexpected financial or account alerts directly inside
         official apps. Never share OTPs, PINs, or CVVs.
       </footer>

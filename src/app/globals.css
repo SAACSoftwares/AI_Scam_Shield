@@ -3,15 +3,13 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
-  background-color: #c9d0da;
-  color: #161e2b;
+  background-color: #0b0f14;
+  color: #e2e8f0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
     Helvetica, Arial, sans-serif;
-  background-image: radial-gradient(#b2bcc9 1px, transparent 1px);
-  background-size: 24px 24px;
   min-height: 100vh;
 }

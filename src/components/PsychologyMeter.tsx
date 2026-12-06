@@ -37,17 +37,15 @@ const TACTICS: Array<{
 
 export default function PsychologyMeter({ psychology }: PsychologyMeterProps) {
   return (
-    <div className="h-full rounded-2xl border border-[#b6c0ce] bg-[#dce1e8] p-5 shadow-sm">
+    <div className="h-full rounded-xl border border-slate-800 bg-[#121820] p-5">
       <div className="mb-4 flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#cbd2dc] text-[#242e3e]">
-          <Activity className="h-4 w-4" />
-        </div>
+        <Activity className="h-4 w-4 text-emerald-400" />
         <div>
-          <h3 className="text-sm font-semibold text-[#161e2b]">
+          <h3 className="text-sm font-semibold text-slate-100">
             Social Engineering Signals
           </h3>
-          <p className="text-[11px] text-[#4a5668]">
-            Persuasion tactics detected
+          <p className="text-[11px] text-slate-400">
+            Manipulation tactics detected
           </p>
         </div>
       </div>
@@ -57,28 +55,28 @@ export default function PsychologyMeter({ psychology }: PsychologyMeterProps) {
           const score = psychology[tactic.key];
           const barColor =
             score >= 60
-              ? "bg-rose-600"
+              ? "bg-rose-500"
               : score >= 30
-              ? "bg-amber-600"
-              : "bg-[#2c52a8]";
+              ? "bg-amber-500"
+              : "bg-emerald-500";
 
           return (
             <div key={tactic.key}>
               <div className="mb-1.5 flex items-baseline justify-between text-xs">
-                <span className="font-medium text-[#1c2536]">
+                <span className="font-medium text-slate-200">
                   {tactic.label}
                 </span>
-                <span className="font-mono font-semibold text-[#2d3849]">
+                <span className="font-mono font-semibold text-slate-300">
                   {score}%
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#c2c9d4]">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                   style={{ width: `${Math.max(score > 0 ? 5 : 0, score)}%` }}
                 />
               </div>
-              <p className="mt-1 text-[11px] text-[#455164]">
+              <p className="mt-1 text-[11px] text-slate-400">
                 {tactic.description}
               </p>
             </div>
