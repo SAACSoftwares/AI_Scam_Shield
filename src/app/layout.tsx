@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI Scam Shield — Detect, Explain & Prevent Digital Scams",
+  title: "Scam Shield — Verify Messages, Links, Emails & Screenshots",
   description:
-    "Analyze suspicious messages, phishing emails, fake URLs, and screenshots with forensic X-ray highlighting, psychological tactic breakdown, and actionable prevention steps.",
+    "Check suspicious messages, phishing emails, lookalike links, and screenshots with clear explanations and practical next steps.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+      <body className="antialiased selection:bg-zinc-900 selection:text-white">
         {children}
       </body>
     </html>

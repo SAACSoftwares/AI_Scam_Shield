@@ -1,21 +1,21 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Camera,
-  Eye,
+  CheckCircle2,
+  Clock,
   Globe,
   HelpCircle,
   Loader2,
   Mail,
   MessageSquare,
-  Shield,
+  Search,
   ShieldCheck,
-  Sparkles,
   Upload,
-  Zap,
 } from "lucide-react";
 import ResultDashboard from "@/components/ResultDashboard";
+import { extractUrls } from "@/lib/forensicEngine";
 import { SAMPLE_PRESETS, SamplePreset } from "@/lib/sampleScams";
 import { AnalysisResult, ScanMode } from "@/lib/types";
 
@@ -27,20 +27,29 @@ const TABS: Array<{ id: ScanMode; label: string; icon: React.ReactNode }> = [
   },
   {
     id: "email",
-    label: "Email Check",
+    label: "Email",
     icon: <Mail className="h-4 w-4" />,
   },
   {
     id: "url",
-    label: "Website / URL",
+    label: "Link / URL",
     icon: <Globe className="h-4 w-4" />,
   },
   {
     id: "screenshot",
-    label: "Screenshot (AI)",
+    label: "Screenshot",
     icon: <Camera className="h-4 w-4" />,
   },
 ];
+
+interface HistoryItem {
+  id: string;
+  label: string;
+  result: AnalysisResult;
+  scannedAt: string;
+}
+
+const HISTORY_STORAGE_KEY = "scam_shield_recent_checks_v1";
 
 export default function HomePage() {
   const [mode, setMode] = useState<ScanMode>("message");
@@ -57,13 +66,52 @@ export default function HomePage() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [aiConfigured, setAiConfigured] = useState<boolean | null>(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
 
   useEffect(() => {
     fetch("/api/status")
       .then((res) => res.json())
       .then((data) => setAiConfigured(Boolean(data.aiConfigured)))
       .catch(() => setAiConfigured(false));
+
+    try {
+      const saved = localStorage.getItem(HISTORY_STORAGE_KEY);
+      if (saved) {
+        setHistory(JSON.parse(saved) as HistoryItem[]);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
   }, []);
+
+  const detectedLinkCount = useMemo(() => {
+    const textToInspect = mode === "url" ? url : content;
+    if (!textToInspect.trim()) return 0;
+    return extractUrls(textToInspect).length;
+  }, [mode, content, url]);
+
+  const saveToHistory = (scanResult: AnalysisResult) => {
+    const labelSource =
+      scanResult.scamType || scanResult.analyzedText.slice(0, 42);
+    const entry: HistoryItem = {
+      id: `${Date.now()}`,
+      label: labelSource,
+      result: scanResult,
+      scannedAt: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+    setHistory((prev) => {
+      const updated = [entry, ...prev].slice(0, 4);
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return updated;
+    });
+  };
 
   const compressImageToJpeg = (
     file: File
@@ -195,7 +243,9 @@ export default function HomePage() {
         );
       }
 
-      setResult(data as unknown as AnalysisResult);
+      const parsed = data as unknown as AnalysisResult;
+      setResult(parsed);
+      saveToHistory(parsed);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -209,149 +259,156 @@ export default function HomePage() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Top Navbar */}
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Header */}
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#b0bac8] pb-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/40 bg-gradient-to-br from-sky-500/20 to-emerald-500/20 shadow-lg shadow-emerald-500/10">
-            <ShieldCheck className="h-6 w-6 text-emerald-400" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#274ea6] text-[#eef1f6] shadow-sm">
+            <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-white">
-              AI <span className="text-sky-400">Scam</span>{" "}
-              <span className="text-emerald-400">Shield</span>
+            <h1 className="text-lg font-bold tracking-tight text-[#161e2b]">
+              AI Scam Shield
             </h1>
-            <p className="text-xs text-slate-400">
-              Detect • Explain • Prevent • Empower
+            <p className="text-xs text-[#3f4b5e]">
+              Phishing, link, and social-engineering analyzer
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-3">
           {aiConfigured !== null && (
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
-                aiConfigured
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border-sky-500/30 bg-sky-500/10 text-sky-300"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {aiConfigured
-                ? "Hybrid AI + Forensics Active"
-                : "Forensic Rules Active"}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b4becb] bg-[#dce1e8] px-3 py-1 text-xs font-medium text-[#242e3e]">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  aiConfigured ? "bg-emerald-600" : "bg-amber-600"
+                }`}
+              />
+              {aiConfigured ? "Gemini AI + Rules" : "Rules Engine"}
             </span>
           )}
           <button
             type="button"
             onClick={() => setShowGuide((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-300 hover:border-slate-600 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#b4becb] bg-[#dce1e8] px-3 py-1 text-xs font-medium text-[#354052] transition hover:border-[#94a0b2] hover:text-[#161e2b]"
           >
-            <HelpCircle className="h-3.5 w-3.5 text-sky-400" />
-            How It Works
+            <HelpCircle className="h-3.5 w-3.5 text-[#4a5668]" />
+            How it works
           </button>
         </div>
       </header>
 
-      {/* Collapsible Beginner Architecture Guide */}
+      {/* Collapsible Architecture Info */}
       {showGuide && (
-        <div className="mb-8 rounded-2xl border border-sky-500/30 bg-slate-900/90 p-5 text-sm text-slate-300">
-          <h2 className="mb-2 text-base font-semibold text-white">
-            How AI Scam Shield Protects You (2-Layer Architecture)
-          </h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <p className="mb-1 text-xs font-bold uppercase text-sky-400">
-                1. Deterministic Forensics
-              </p>
-              <p className="text-xs leading-relaxed text-slate-300">
-                Runs instant cybersecurity checks on links (lookalike domains like{" "}
-                <code className="text-rose-300">paypa1</code>, shorteners, raw IPs,
-                risky TLDs) and known scam triggers.
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <p className="mb-1 text-xs font-bold uppercase text-emerald-400">
-                2. Gemini AI Reasoning
-              </p>
-              <p className="text-xs leading-relaxed text-slate-300">
-                When <code className="text-emerald-300">GEMINI_API_KEY</code> is
-                configured on the server, AI reads context, extracts text from
-                screenshots, and explains psychological traps.
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <p className="mb-1 text-xs font-bold uppercase text-amber-400">
-                3. Actionable Prevention
-              </p>
-              <p className="text-xs leading-relaxed text-slate-300">
-                Highlights exact red-flag phrases, shows what to do next, and
-                builds a 1-click WhatsApp warning card for family members.
-              </p>
-            </div>
+        <div className="mb-7 grid gap-4 rounded-2xl border border-[#b6c0ce] bg-[#dce1e8] p-5 text-xs text-[#384456] shadow-sm sm:grid-cols-3">
+          <div className="rounded-xl border border-[#b8c2cf] bg-[#cfd5de] p-3.5">
+            <p className="mb-1 font-semibold text-[#161e2b]">
+              1. Deterministic URL & Rule Checks
+            </p>
+            <p className="leading-relaxed">
+              Scans links for brand typosquatting, raw IPs, shorteners, and
+              suspicious extensions before AI runs.
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#b8c2cf] bg-[#cfd5de] p-3.5">
+            <p className="mb-1 font-semibold text-[#161e2b]">
+              2. Gemini Contextual Vision
+            </p>
+            <p className="leading-relaxed">
+              Reads tone, extracts text from uploaded screenshots, and spots
+              manipulation tactics in plain language.
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#b8c2cf] bg-[#cfd5de] p-3.5">
+            <p className="mb-1 font-semibold text-[#161e2b]">
+              3. Evidence & Actionable Guidance
+            </p>
+            <p className="leading-relaxed">
+              Highlights risky phrases inline and gives step-by-step advice plus
+              a shareable warning note.
+            </p>
           </div>
         </div>
       )}
 
-      {/* Hero Section */}
-      <section className="mb-8 text-center">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
-          <Shield className="h-3.5 w-3.5" />
-          Think Before You Click — Instant Digital Scam Forensics
+      {/* Hero Heading */}
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-[#141c29] sm:text-[28px]">
+            Think before you click.
+          </h2>
+          <p className="mt-1 text-sm text-[#394557]">
+            Verify suspicious messages, emails, links, or screenshots with
+            transparent evidence.
+          </p>
         </div>
-        <h2 className="mx-auto max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          Spot Phishing, Fake Offers & Fraudulent Links{" "}
-          <span className="bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
-            Before They Harm You
+
+        <div className="flex flex-wrap gap-3 text-xs text-[#3b4759]">
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[#274ea6]" />
+            Phrase evidence
           </span>
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-400 sm:text-base">
-          Paste any suspicious SMS, WhatsApp forward, email, website URL, or
-          upload a screenshot. We detect threats, highlight psychological traps,
-          and guide your safest next step.
-        </p>
-      </section>
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[#274ea6]" />
+            Link forensics
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[#274ea6]" />
+            Screenshot OCR
+          </span>
+        </div>
+      </div>
 
       {/* Main Scanner Card */}
-      <section className="rounded-3xl border border-slate-800 bg-slate-900/75 p-5 shadow-2xl backdrop-blur sm:p-7">
-        {/* Mode Tabs */}
-        <div className="mb-5 flex flex-wrap gap-2 border-b border-slate-800 pb-4">
-          {TABS.map((tab) => {
-            const active = mode === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setMode(tab.id);
-                  setError(null);
-                }}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
-                  active
-                    ? "bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-semibold shadow-lg shadow-sky-500/20"
-                    : "border border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:text-white"
-                }`}
-              >
-                {tab.icon}
-                {tab.label}
-              </button>
-            );
-          })}
+      <section className="rounded-2xl border border-[#b6c0ce] bg-[#dce1e8] p-5 shadow-[0_6px_22px_-6px_rgba(22,30,43,0.14)] sm:p-6">
+        {/* Tabs with Icons */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#bcc5d2] pb-4">
+          <div className="inline-flex flex-wrap gap-1 rounded-xl bg-[#c7ced9] p-1">
+            {TABS.map((tab) => {
+              const active = mode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setMode(tab.id);
+                    setError(null);
+                  }}
+                  className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+                    active
+                      ? "bg-[#e3e7ed] text-[#161e2b] shadow-sm"
+                      : "text-[#3f4b5e] hover:text-[#161e2b]"
+                  }`}
+                >
+                  <span className={active ? "text-[#274ea6]" : "text-[#515e73]"}>
+                    {tab.icon}
+                  </span>
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {detectedLinkCount > 0 && mode !== "screenshot" && (
+            <span className="rounded-md bg-blue-200/75 px-2.5 py-1 text-[11px] font-medium text-blue-950">
+              {detectedLinkCount} {detectedLinkCount === 1 ? "link" : "links"}{" "}
+              detected for inspection
+            </span>
+          )}
         </div>
 
-        {/* Form Inputs */}
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "message" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                Paste suspicious SMS, WhatsApp message, job offer, or DM
+              <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                Paste suspicious SMS, WhatsApp forward, or DM
               </label>
               <textarea
                 rows={5}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder="Example: URGENT! Your bank KYC expires in 2 hours. Click http://sbi-kyc-update.xyz to avoid account block..."
-                className="w-full rounded-2xl border border-slate-800 bg-slate-950/90 p-4 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                placeholder="Example: URGENT ALERT: Your bank KYC expires within 2 hours. Verify here: http://sbi-kyc-update.xyz"
+                className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] p-3.5 text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
               />
             </div>
           )}
@@ -360,40 +417,40 @@ export default function HomePage() {
             <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    Sender Email Address (optional)
+                  <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                    Sender email (optional)
                   </label>
                   <input
                     type="text"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    placeholder="e.g. alert@paypa1-support.com"
-                    className="w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                    placeholder="security@paypa1-support.com"
+                    className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] px-3.5 py-2.5 text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    Email Subject (optional)
+                  <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                    Subject (optional)
                   </label>
                   <input
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="e.g. Final Warning: Account Suspended"
-                    className="w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                    placeholder="Final notice: Account suspended"
+                    className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] px-3.5 py-2.5 text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
                   />
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                  Email Body
+                <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                  Email body
                 </label>
                 <textarea
                   rows={5}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Paste the full email text here..."
-                  className="w-full rounded-2xl border border-slate-800 bg-slate-950/90 p-4 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] p-3.5 text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
                 />
               </div>
             </div>
@@ -401,32 +458,34 @@ export default function HomePage() {
 
           {mode === "url" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                Paste suspicious Website Link / URL (never click it yourself!)
+              <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                Website URL (paste without opening it)
               </label>
               <input
                 type="text"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="e.g. http://secure-login.amaz0n-prize-claim.xyz/gift"
-                className="w-full rounded-2xl border border-slate-800 bg-slate-950/90 px-4 py-3.5 font-mono text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                placeholder="http://secure-login.amaz0n-prize-claim.xyz/gift"
+                className="w-full rounded-xl border border-[#b0bac8] bg-[#cfd5de] px-4 py-3 font-mono text-sm text-[#161e2b] placeholder-[#5a6679] transition focus:border-[#274ea6] focus:bg-[#e3e7ed] focus:outline-none focus:ring-2 focus:ring-[#274ea6]/15"
               />
             </div>
           )}
 
           {mode === "screenshot" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                Upload a screenshot of a suspicious chat, fake offer, or payment
-                request (PNG/JPG, auto-compressed)
+              <label className="mb-1.5 block text-xs font-medium text-[#242e3e]">
+                Upload a screenshot (PNG or JPG, auto-compressed)
               </label>
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/70 p-6 text-center transition hover:border-sky-500/60">
-                <Upload className="mb-2 h-7 w-7 text-sky-400" />
-                <span className="text-sm font-medium text-slate-200">
-                  Click to choose screenshot
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#a6b1c0] bg-[#cfd5de] p-7 text-center transition hover:border-[#274ea6]/75 hover:bg-[#c8cfd9]">
+                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#e3e7ed] text-[#274ea6] shadow-sm">
+                  <Upload className="h-5 w-5" />
+                </div>
+                <span className="text-xs font-semibold text-[#161e2b]">
+                  Click to upload screenshot
                 </span>
-                <span className="mt-1 text-xs text-slate-400">
-                  AI Vision reads text, brand logos, and links inside the image
+                <span className="mt-1 text-[11px] text-[#455164]">
+                  Extracts text, links, and logos from WhatsApp, SMS, or payment
+                  screenshots
                 </span>
                 <input
                   type="file"
@@ -437,20 +496,20 @@ export default function HomePage() {
               </label>
 
               {imagePreview && (
-                <div className="mt-3 flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#b4becb] bg-[#d0d6df] p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={imagePreview}
-                    alt="Uploaded scam screenshot preview"
-                    className="h-20 w-20 rounded-lg object-cover border border-slate-700"
+                    alt="Uploaded screenshot preview"
+                    className="h-14 w-14 rounded-lg border border-[#b4becb] object-cover"
                   />
-                  <div className="text-xs text-slate-300">
-                    <p className="font-semibold text-emerald-400">
-                      Screenshot ready to scan
+                  <div className="text-xs">
+                    <p className="font-semibold text-[#161e2b]">
+                      Screenshot ready to inspect
                     </p>
-                    <p className="mt-0.5 text-slate-400">
-                      Click &ldquo;Analyze Threat&rdquo; below to extract text and
-                      inspect for scams.
+                    <p className="text-[#455164]">
+                      Click &ldquo;Analyze content&rdquo; to run OCR &amp; scam
+                      detection.
                     </p>
                   </div>
                 </div>
@@ -459,7 +518,7 @@ export default function HomePage() {
           )}
 
           {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+            <div className="rounded-xl border border-rose-300 bg-rose-200/75 px-4 py-2.5 text-xs font-medium text-rose-950">
               {error}
             </div>
           )}
@@ -469,82 +528,88 @@ export default function HomePage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#274ea6] px-5 py-2.5 text-sm font-semibold text-[#eef1f6] shadow-sm transition hover:bg-[#1f408c] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Running Forensic Scan...
+                  Analyzing...
                 </>
               ) : (
                 <>
-                  <Eye className="h-4 w-4" />
-                  Analyze Threat
+                  <Search className="h-4 w-4" />
+                  Analyze content
                 </>
               )}
             </button>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1 text-xs text-slate-400">
-                <Zap className="h-3.5 w-3.5 text-amber-400" />
-                Try Demo:
+              <span className="mr-1 text-xs font-medium text-[#4a5668]">
+                Try example:
               </span>
-              {SAMPLE_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => applyPreset(preset)}
-                  className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-sky-500/50 hover:text-sky-300"
-                >
-                  {preset.label}
-                </button>
-              ))}
+              {SAMPLE_PRESETS.map((preset) => {
+                const isSafe = preset.id === "safe-msg";
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => applyPreset(preset)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#b4becb] bg-[#cfd5de] px-2.5 py-1 text-[11px] font-medium text-[#1c2536] transition hover:border-[#94a0b2] hover:bg-[#e3e7ed]"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isSafe ? "bg-emerald-600" : "bg-rose-600"
+                      }`}
+                    />
+                    {preset.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </form>
       </section>
 
-      {/* Results Dashboard */}
-      {result && <ResultDashboard result={result} />}
-
-      {/* Educational Footer */}
-      <section className="mt-12 rounded-2xl border border-slate-800/80 bg-slate-900/40 p-6">
-        <h3 className="mb-4 text-center text-sm font-semibold uppercase tracking-wider text-slate-400">
-          4 Golden Rules to Think Before You Click
-        </h3>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              title: "Pause on Urgency",
-              desc: "Scammers say '2 hours left' or 'account blocked today' so you panic instead of checking.",
-            },
-            {
-              title: "Inspect the Domain",
-              desc: "Look closely at spelling: paypa1.com or sbi-kyc.xyz are NOT official websites.",
-            },
-            {
-              title: "Never Pay to Earn",
-              desc: "Legitimate employers never ask for a 'registration fee' or 'refundable deposit' via UPI.",
-            },
-            {
-              title: "Verify via Official App",
-              desc: "Close the message and open your real banking or shopping app directly to check alerts.",
-            },
-          ].map((tip) => (
-            <div
-              key={tip.title}
-              className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-4"
+      {/* Recent Checks Strip */}
+      {history.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1 text-[#455164]">
+            <Clock className="h-3.5 w-3.5" />
+            Recent:
+          </span>
+          {history.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setResult(item.result)}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#b4becb] bg-[#dce1e8] px-2.5 py-1 text-[11px] text-[#1c2536] shadow-sm transition hover:border-[#94a0b2]"
             >
-              <h4 className="mb-1 text-sm font-semibold text-emerald-300">
-                {tip.title}
-              </h4>
-              <p className="text-xs leading-relaxed text-slate-400">
-                {tip.desc}
-              </p>
-            </div>
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  item.result.verdict === "HIGH RISK SCAM"
+                    ? "bg-rose-600"
+                    : item.result.verdict === "SUSPICIOUS"
+                    ? "bg-amber-600"
+                    : "bg-emerald-600"
+                }`}
+              />
+              <span className="max-w-[160px] truncate font-medium">
+                {item.label}
+              </span>
+              <span className="font-mono text-[#4a5668]">
+                {item.result.riskScore}
+              </span>
+            </button>
           ))}
         </div>
-      </section>
+      )}
+
+      {result && <ResultDashboard result={result} />}
+
+      <footer className="mt-12 border-t border-[#b0bac8] pt-6 text-center text-xs text-[#3f4b5e]">
+        Always verify unexpected financial or account alerts directly inside
+        official apps. Never share OTPs, PINs, or CVVs.
+      </footer>
     </main>
   );
 }
