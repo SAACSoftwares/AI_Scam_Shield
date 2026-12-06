@@ -538,7 +538,7 @@ export function runForensicAnalysis(
 
   const familyWarningText =
     verdict === "SAFE"
-      ? `✅ AI Scam Shield Check: This looks safe (Risk Score: ${riskScore}/100), though we should always avoid sharing OTPs or PINs.`
+      ? `✅ Aegis Check: This looks safe (Risk Score: ${riskScore}/100), though we should always avoid sharing OTPs or PINs.`
       : `🚨 SCAM WARNING (Risk: ${riskScore}/100 — ${scamType}): Do NOT click links, pay any fee, or share OTP/PINs from this message. Scammers use urgency and fake brand names to trick people. Always verify directly in the official app!`;
 
   return {

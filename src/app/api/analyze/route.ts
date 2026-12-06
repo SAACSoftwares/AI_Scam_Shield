@@ -129,7 +129,7 @@ function buildAnalystPrompt(
   payload: AnalyzeRequestPayload,
   baseline: AnalysisResult
 ): string {
-  return `You are AI Scam Shield, a senior digital forensics and anti-scam educator helping everyday users stay safe.
+  return `You are Aegis, a senior digital forensics and anti-scam educator helping everyday users stay safe.
 
 Analyze the user's submitted content and return a strict JSON object explaining whether it is safe, suspicious, or a scam, why it appears risky in simple human language, and what exact actions the user should take.
 

@@ -268,10 +268,10 @@ export default function HomePage() {
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-tight text-slate-100">
-              AI Scam <span className="text-emerald-400">Shield</span>
+              <span className="text-emerald-400">Aegis</span>
             </h1>
             <p className="text-xs text-slate-400">
-              Phishing, link, and social-engineering analyzer
+              Digital scam, link &amp; phishing analyzer
             </p>
           </div>
         </div>

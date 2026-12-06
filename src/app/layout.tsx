@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI Scam Shield — Detect, Explain & Prevent Digital Scams",
+  title: "Aegis — Digital Scam & Phishing Analyzer",
   description:
     "Analyze suspicious messages, phishing emails, fake URLs, and screenshots with phrase-level evidence and actionable prevention steps.",
 };

@@ -1,8 +1,8 @@
-# AI Scam Shield — Detect, Explain & Prevent Digital Scams
+# Aegis — Digital Scam & Phishing Analyzer
 
-Built for **PromptWars x Sphoorthy Engineering College (powered by Hack2Skill)**.
+Built for **PromptWars x Sphoorthy Engineering College (powered by Hack2Skill)** (*AI Scam Shield* problem statement).
 
-**AI Scam Shield** helps everyday users spot phishing emails, scam SMS/WhatsApp messages, fraudulent lookalike URLs, and suspicious screenshots—explaining *why* something is risky in plain English and providing actionable safety steps.
+**Aegis** helps everyday users spot phishing emails, scam SMS/WhatsApp messages, fraudulent lookalike URLs, and suspicious screenshots—explaining *why* something is risky in plain English and providing actionable safety steps.
 
 ## Key Features
 
@@ -11,8 +11,8 @@ Built for **PromptWars x Sphoorthy Engineering College (powered by Hack2Skill)**
   1. **Deterministic Forensic Rules (`src/lib/forensicEngine.ts`)**: Instant checks for brand typosquatting (e.g., `paypa1`, `amaz0n`), risky TLDs (`.xyz`, `.top`), URL shorteners, raw IP links, free webmail spoofing, and social-engineering patterns.
   2. **Google Gemini AI Reasoning (`src/app/api/analyze/route.ts`)**: Context-aware structured JSON analysis, screenshot OCR/vision inspection, and beginner-friendly explanations. Automatically falls back to the Forensic Rules engine if no API key is present or rate-limited.
 - **Forensic X-Ray**: Highlights exact suspicious phrases inside the message and explains each red flag on click.
-- **Psychology Manipulation Breakdown**: Scores Artificial Urgency, Fear & Threat, Authority Impersonation, and Greed / Fake Rewards.
-- **Actionable Prevention & Family Warning Card**: Provides step-by-step safety guidance, official reporting portals (India Cybercrime `1930` / `cybercrime.gov.in`, Chakshu, FTC), a safe verification reply, and a 1-click WhatsApp-ready warning card.
+- **Social Engineering Signals**: Scores Artificial Urgency, Fear & Pressure, Authority Impersonation, and Too-Good-To-Be-True bait.
+- **Actionable Prevention & Shareable Warning Note**: Provides step-by-step safety guidance, official reporting portals (India Cybercrime `1930` / `cybercrime.gov.in`, Chakshu, FTC), a safe verification reply, and a 1-click WhatsApp-ready warning note.
 
 ## Tech Stack
 
