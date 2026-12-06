@@ -1,7 +1,5 @@
 # Aegis — Digital Scam & Phishing Analyzer
 
-Built for **PromptWars x Sphoorthy Engineering College (powered by Hack2Skill)** (*AI Scam Shield* problem statement).
-
 **Aegis** helps everyday users spot phishing emails, scam SMS/WhatsApp messages, fraudulent lookalike URLs, and suspicious screenshots—explaining *why* something is risky in plain English and providing actionable safety steps.
 
 ## Key Features
