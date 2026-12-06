@@ -98,7 +98,13 @@ async function discoverAvailableModels(apiKey: string): Promise<string[]> {
           m.name.includes("gemini") &&
           !m.name.includes("embedding") &&
           !m.name.includes("tts") &&
-          !m.name.includes("image")
+          !m.name.includes("image") &&
+          !m.name.includes("thinking") &&
+          !m.name.includes("deep") &&
+          !m.name.includes("live") &&
+          !m.name.includes("audio") &&
+          !m.name.includes("robotics") &&
+          !m.name.includes("computer")
       )
       .map((m) => (m.name as string).replace(/^models\//, ""));
 
@@ -284,7 +290,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    await tryModels(candidateQueue.slice(0, 5));
+    await tryModels(candidateQueue.slice(0, 3));
 
     if (!aiParsed) {
       // Never falsely report SAFE for an unread screenshot!
