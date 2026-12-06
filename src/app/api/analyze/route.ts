@@ -12,12 +12,17 @@ import {
   RedFlag,
 } from "@/lib/types";
 
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
 const PREFERRED_GEMINI_MODELS = [
   "gemini-4-hydrogen",
   "gemini-3.8-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.6-flash",
 ];
+
+let cachedWorkingModel: string | null = null;
 
 interface AiJsonResponse {
   riskScore?: number;
@@ -253,26 +258,33 @@ export async function POST(req: NextRequest) {
           const response = await model.generateContent(parts);
           const text = response.response.text();
           aiParsed = safeParseAiJson(text);
+          cachedWorkingModel = modelName;
           return true;
         } catch (err) {
           const msg = err instanceof Error ? err.message : "Unknown AI error";
           attemptErrors.push(`${modelName}: ${msg}`);
+          if (cachedWorkingModel === modelName) {
+            cachedWorkingModel = null;
+          }
         }
       }
       return false;
     };
 
-    const succeededPreferred = await tryModels(PREFERRED_GEMINI_MODELS);
-
-    if (!succeededPreferred) {
-      const discovered = await discoverAvailableModels(apiKey as string);
-      const remaining = discovered.filter(
-        (m) => !PREFERRED_GEMINI_MODELS.includes(m)
-      );
-      if (remaining.length > 0) {
-        await tryModels(remaining.slice(0, 4));
+    const candidateQueue: string[] = [];
+    if (cachedWorkingModel) {
+      candidateQueue.push(cachedWorkingModel);
+    }
+    const discovered = cachedWorkingModel
+      ? []
+      : await discoverAvailableModels(apiKey as string);
+    for (const modelName of [...discovered, ...PREFERRED_GEMINI_MODELS]) {
+      if (!candidateQueue.includes(modelName)) {
+        candidateQueue.push(modelName);
       }
     }
+
+    await tryModels(candidateQueue.slice(0, 5));
 
     if (!aiParsed) {
       // Never falsely report SAFE for an unread screenshot!

@@ -65,25 +65,72 @@ export default function HomePage() {
       .catch(() => setAiConfigured(false));
   }, []);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const compressImageToJpeg = (
+    file: File
+  ): Promise<{ dataUrl: string; base64: string; mimeType: string }> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image file."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image file."));
+        img.onload = () => {
+          const maxDim = 1400;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const scale = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            const fallbackUrl = reader.result as string;
+            resolve({
+              dataUrl: fallbackUrl,
+              base64: fallbackUrl.split(",")[1] || "",
+              mimeType: file.type || "image/png",
+            });
+            return;
+          }
+
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedUrl = canvas.toDataURL("image/jpeg", 0.85);
+          resolve({
+            dataUrl: compressedUrl,
+            base64: compressedUrl.split(",")[1] || "",
+            mimeType: "image/jpeg",
+          });
+        };
+        img.src = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 4 * 1024 * 1024) {
-      setError("Please upload an image smaller than 4 MB.");
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Please upload an image smaller than 10 MB.");
       return;
     }
 
     setError(null);
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result as string;
-      setImagePreview(dataUrl);
-      const base64Part = dataUrl.split(",")[1] || "";
-      setImageBase64(base64Part);
-      setImageMimeType(file.type || "image/png");
-    };
-    reader.readAsDataURL(file);
+    try {
+      const processed = await compressImageToJpeg(file);
+      setImagePreview(processed.dataUrl);
+      setImageBase64(processed.base64);
+      setImageMimeType(processed.mimeType);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to process screenshot."
+      );
+    }
   };
 
   const applyPreset = async (preset: SamplePreset) => {
@@ -130,12 +177,25 @@ export default function HomePage() {
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Analysis failed.");
+      const rawBody = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(rawBody) as Record<string, unknown>;
+      } catch {
+        throw new Error(
+          res.ok
+            ? "Invalid response from server."
+            : `Server error (${res.status}). If scanning a large screenshot, try a smaller image.`
+        );
       }
 
-      setResult(data as AnalysisResult);
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Analysis failed."
+        );
+      }
+
+      setResult(data as unknown as AnalysisResult);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -358,7 +418,7 @@ export default function HomePage() {
             <div>
               <label className="mb-1.5 block text-xs font-medium text-slate-300">
                 Upload a screenshot of a suspicious chat, fake offer, or payment
-                request (PNG/JPG, max 4 MB)
+                request (PNG/JPG, auto-compressed)
               </label>
               <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/70 p-6 text-center transition hover:border-sky-500/60">
                 <Upload className="mb-2 h-7 w-7 text-sky-400" />
